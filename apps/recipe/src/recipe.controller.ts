@@ -79,9 +79,11 @@ export class RecipeController {
 function toDto(recipe: HydratedDocument<Recipe>): RecipeDto {
   return {
     createdAt: recipe.createdAt.toISOString(),
+    description: recipe.description,
     id: recipe.id,
     ingredients: recipe.ingredients,
     ownerId: recipe.ownerId,
+    status: recipe.status ?? '',
     steps: recipe.steps,
     title: recipe.title,
   };

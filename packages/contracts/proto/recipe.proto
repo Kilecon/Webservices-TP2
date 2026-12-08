@@ -17,6 +17,11 @@ message Recipe {
   repeated string ingredients = 4;
   repeated string steps = 5;
   string created_at = 6;
+  // Added with the enrichment: new numbers, older clients ignore them
+  // Written asynchronously by the enricher
+  string description = 7;
+  // pending | done | failed, empty for the recipes created before the enrichment
+  string status = 8;
 }
 
 message ListRecipesRequest {

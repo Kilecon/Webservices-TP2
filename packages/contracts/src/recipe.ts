@@ -1,12 +1,17 @@
 import type { Metadata } from '@grpc/grpc-js';
 import type { Observable } from 'rxjs';
 
-// TypeScript mirror of proto/recipe.proto (fields in camelCase, see the loader options)
+export const RECIPE_STATUSES = ['pending', 'done', 'failed'] as const;
+export type RecipeStatus = (typeof RECIPE_STATUSES)[number];
+
 export interface Recipe {
   createdAt: string;
+  description: string;
   id: string;
   ingredients: string[];
   ownerId: string;
+  /** Empty for the recipes created before the enrichment */
+  status: '' | RecipeStatus;
   steps: string[];
   title: string;
 }
