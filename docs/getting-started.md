@@ -16,6 +16,7 @@ pnpm dev      # compile les packages, puis lance toutes les apps en watch
 Pour une seule app : `pnpm --filter @recipes/gateway dev`.
 
 Une modification dans `packages/` est recompilée à la volée, mais les apps qui l'utilisent doivent être relancées.
+Le stream JetStream `EVENTS` conserve les événements sept jours ; les consumers durables sont nommés par service et sujet.
 
 ## Tout dans Docker
 

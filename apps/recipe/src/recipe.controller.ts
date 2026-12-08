@@ -1,22 +1,19 @@
-import type {
-  CreateRecipeRequest,
-  Empty,
-  ListRecipesRequest,
-  ListRecipesResponse,
-  Recipe as RecipeDto,
-  RecipeIdRequest,
-} from '@recipes/contracts';
-
 import { type Metadata, status } from '@grpc/grpc-js';
 import { Controller } from '@nestjs/common';
 import { GrpcMethod } from '@nestjs/microservices';
 import { InjectModel } from '@nestjs/mongoose';
-import { requireUserId, rpcError } from '@recipes/contracts/grpc';
 import {
-  type HydratedDocument,
-  isValidObjectId,
-  type Model,
-} from 'mongoose';
+  type CreateRecipeRequest,
+  type Empty,
+  type ListRecipesRequest,
+  type ListRecipesResponse,
+  type Recipe as RecipeDto,
+  type RecipeIdRequest,
+  Subjects,
+} from '@recipes/contracts';
+import { requireUserId, rpcError } from '@recipes/contracts/grpc';
+import { MessagingService } from '@recipes/messaging';
+import { type HydratedDocument, isValidObjectId, type Model } from 'mongoose';
 
 import { Recipe } from './recipe.schema.js';
 
@@ -24,6 +21,7 @@ import { Recipe } from './recipe.schema.js';
 export class RecipeController {
   constructor(
     @InjectModel(Recipe.name) private readonly recipes: Model<Recipe>,
+    private readonly messaging: MessagingService,
   ) {}
 
   @GrpcMethod('RecipeService', 'CreateRecipe')
@@ -35,6 +33,14 @@ export class RecipeController {
     const recipe = await this.recipes.create({
       ...request,
       ownerId: requireUserId(metadata),
+      status: 'pending',
+    });
+
+    await this.messaging.publish(Subjects.RecipeCreated, {
+      ingredients: recipe.ingredients,
+      recipeId: recipe.id,
+      steps: recipe.steps,
+      title: recipe.title,
     });
 
     return toDto(recipe);

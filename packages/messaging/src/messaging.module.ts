@@ -1,4 +1,4 @@
-import { DynamicModule, Module } from '@nestjs/common';
+import { type DynamicModule, Global, Module } from '@nestjs/common';
 
 import {
   MESSAGING_OPTIONS,
@@ -6,6 +6,7 @@ import {
   MessagingService,
 } from './messaging.service.js';
 
+@Global()
 @Module({})
 export class MessagingModule {
   static forRoot(options: MessagingOptions): DynamicModule {

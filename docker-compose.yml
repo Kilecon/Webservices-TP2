@@ -51,7 +51,8 @@ services:
     build: { context: ., target: service, args: { APP: recipe } }
     environment:
       MONGO_URL: mongodb://recipe-db:27017
-    depends_on: [recipe-db]
+      NATS_URL: nats://nats:4222
+    depends_on: [nats, recipe-db]
 
   user:
     <<: *app

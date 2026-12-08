@@ -27,7 +27,7 @@ pnpm dev      # les apps en mode watch, le front sur http://localhost:5173
 | `packages/config`                      | la lecture des variables d'environnement                               |
 | `packages/eslint`, `packages/tsconfig` | les configurations partagées : ESLint, TypeScript strict               |
 
-Les applications `enricher` et `job-runner` ne traitent pas encore de jobs : elles posent les connexions et les contrats de base. Le fake LLM accepte `POST /v1/chat/completions`; `GET /health` vérifie qu'il est disponible.
+L'enricher consomme les événements `recipe.created` et dépose les jobs `llm` dans Redis. Le job-runner expose son client LLM, mais n'a pas encore de processor. Le fake LLM accepte `POST /v1/chat/completions`; `GET /health` vérifie qu'il est disponible.
 
 La base `user-db` est pré-remplie au premier lancement : `alice@example.com`, `bob@example.com` et `chloe@example.com`, mot de passe `password123`. La base `recipe-db` contient cinq recettes de ces utilisateurs.
 

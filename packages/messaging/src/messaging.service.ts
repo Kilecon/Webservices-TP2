@@ -12,22 +12,28 @@ import { connect, type NatsConnection } from '@nats-io/transport-node';
 import {
   Inject,
   Injectable,
+  Logger,
   type OnModuleDestroy,
   type OnModuleInit,
 } from '@nestjs/common';
 
 export const MESSAGING_OPTIONS = Symbol('MESSAGING_OPTIONS');
-export const EVENTS_STREAM = 'RECIPE_EVENTS';
+export const EVENTS_STREAM = 'EVENTS';
+const MAX_AGE = 7 * 24 * 60 * 60 * 1_000_000_000;
 const messageSubjects = ['recipe.*', 'text.*'];
 
 export interface MessagingOptions {
+  service: string;
   servers: string | string[];
 }
+
+export type Handler<S extends Subject> = (data: MessageMap[S]) => Promise<void>;
 
 @Injectable()
 export class MessagingService implements OnModuleInit, OnModuleDestroy {
   private readonly decoder = new TextDecoder();
   private readonly encoder = new TextEncoder();
+  private readonly logger = new Logger(MessagingService.name);
   private connection: NatsConnection | undefined;
   private jetstream: JetStreamClient | undefined;
 
@@ -43,8 +49,30 @@ export class MessagingService implements OnModuleInit, OnModuleDestroy {
         await manager.streams.info(EVENTS_STREAM);
       } catch (error) {
         if (!isStreamMissing(error)) throw error;
-        await manager.streams.add({
-          name: EVENTS_STREAM,
+        try {
+          await manager.streams.add({
+            max_age: MAX_AGE,
+            name: EVENTS_STREAM,
+            subjects: messageSubjects,
+          });
+        } catch (createError) {
+          try {
+            await manager.streams.info(EVENTS_STREAM);
+          } catch {
+            throw createError;
+          }
+        }
+      }
+
+      const stream = await manager.streams.info(EVENTS_STREAM);
+      if (
+        stream.config.max_age !== MAX_AGE ||
+        !messageSubjects.every((subject) =>
+          stream.config.subjects.includes(subject),
+        )
+      ) {
+        await manager.streams.update(EVENTS_STREAM, {
+          max_age: MAX_AGE,
           subjects: messageSubjects,
         });
       }
@@ -71,9 +99,9 @@ export class MessagingService implements OnModuleInit, OnModuleDestroy {
 
   async consume<S extends Subject>(
     subject: S,
-    durable: string,
-    handler: (message: MessageMap[S]) => Promise<void>,
+    handler: Handler<S>,
   ): Promise<void> {
+    const durable = `${this.options.service}-${subject.replaceAll('.', '-')}`;
     const manager = await jetstreamManager(this.getConnection());
     await manager.consumers.addOrUpdate(EVENTS_STREAM, {
       ack_policy: AckPolicy.Explicit,
@@ -87,12 +115,19 @@ export class MessagingService implements OnModuleInit, OnModuleDestroy {
     );
     const messages = await consumer.consume();
     for await (const message of messages) {
-      const event = JSON.parse(
-        this.decoder.decode(message.data),
-      ) as MessageMap[S];
-      await handler(event);
-
-      message.ack();
+      try {
+        const event = JSON.parse(
+          this.decoder.decode(message.data),
+        ) as MessageMap[S];
+        await handler(event);
+        message.ack();
+      } catch (error) {
+        this.logger.error(
+          `Handler for ${subject} failed; message will be retried in 5 seconds`,
+          error instanceof Error ? error.stack : String(error),
+        );
+        message.nak(5_000_000_000);
+      }
     }
   }
 

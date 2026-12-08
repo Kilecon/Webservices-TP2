@@ -280,6 +280,9 @@ importers:
       '@recipes/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
+      '@recipes/messaging':
+        specifier: workspace:*
+        version: link:../../packages/messaging
       mongoose:
         specifier: 9.11.4
         version: 9.11.4
