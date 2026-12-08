@@ -67,8 +67,7 @@ services:
     build: { context: ., target: service, args: { APP: enricher } }
     environment:
       NATS_URL: nats://nats:4222
-      REDIS_HOST: redis
-      REDIS_PORT: 6379
+      REDIS_URL: redis://redis:6379
     depends_on: [nats, redis]
 
   job-runner:
@@ -76,8 +75,7 @@ services:
     build: { context: ., target: service, args: { APP: job-runner } }
     environment:
       LLM_BASE_URL: http://fake-llm-api:4010/v1
-      REDIS_HOST: redis
-      REDIS_PORT: 6379
+      REDIS_URL: redis://redis:6379
     depends_on: [fake-llm-api, redis]
 
   fake-llm-api:

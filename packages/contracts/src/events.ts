@@ -7,7 +7,7 @@ export const Subjects = {
   TextGenerated: 'text.generated',
 } as const;
 
-export interface RecipeCreatedEvent {
+export interface RecipeCreated {
   ingredients: string[];
   recipeId: string;
   steps: string[];
@@ -31,7 +31,7 @@ export interface TextGeneratedEvent {
 }
 
 export interface MessageMap {
-  'recipe.created': RecipeCreatedEvent;
+  'recipe.created': RecipeCreated;
   'recipe.enriched': RecipeEnrichedEvent;
   'text.failed': TextFailedEvent;
   'text.generated': TextGeneratedEvent;

@@ -2,6 +2,7 @@ import type { MessageMap, Subject } from '@recipes/contracts';
 
 import {
   AckPolicy,
+  type ConsumerMessages,
   jetstream,
   JetStreamApiCodes,
   JetStreamApiError,
@@ -114,6 +115,22 @@ export class MessagingService implements OnModuleInit, OnModuleDestroy {
       durable,
     );
     const messages = await consumer.consume();
+    this.logger.log(`Consuming ${subject} as ${durable}`);
+    void this.handleMessages(subject, messages, handler).catch(
+      (error: unknown) => {
+        this.logger.error(
+          `Consumer for ${subject} stopped unexpectedly`,
+          error instanceof Error ? error.stack : String(error),
+        );
+      },
+    );
+  }
+
+  private async handleMessages<S extends Subject>(
+    subject: S,
+    messages: ConsumerMessages,
+    handler: Handler<S>,
+  ): Promise<void> {
     for await (const message of messages) {
       try {
         const event = JSON.parse(
