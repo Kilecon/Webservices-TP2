@@ -4,9 +4,12 @@ import {
   Controller,
   Get,
   Post,
+  ServiceUnavailableException,
 } from '@nestjs/common';
 import { randomInt, randomUUID } from 'node:crypto';
 import { setTimeout } from 'node:timers/promises';
+
+import { config } from './config.js';
 
 interface ChatCompletionRequest {
   messages: { content: string; role: string }[];
@@ -51,6 +54,9 @@ export class FakeLlmController {
     }
 
     await setTimeout(randomInt(1000, 3001));
+    if (randomInt(0, 1_000_000) / 1_000_000 < config.failureRate) {
+      throw new ServiceUnavailableException('The fake LLM provider failed');
+    }
     const content =
       'Une recette savoureuse, préparée simplement avec les ingrédients indiqués.';
 

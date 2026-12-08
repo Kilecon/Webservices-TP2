@@ -15,12 +15,12 @@ export interface RecipeCreated {
 }
 
 export interface RecipeEnriched {
-  description: string;
+  description?: string;
   recipeId: string;
   status: Extract<RecipeStatus, 'done' | 'failed'>;
 }
 
-export interface TextFailedEvent {
+export interface TextFailed {
   reason: string;
   recipeId: string;
 }
@@ -33,7 +33,7 @@ export interface TextGenerated {
 export interface MessageMap {
   'recipe.created': RecipeCreated;
   'recipe.enriched': RecipeEnriched;
-  'text.failed': TextFailedEvent;
+  'text.failed': TextFailed;
   'text.generated': TextGenerated;
 }
 
