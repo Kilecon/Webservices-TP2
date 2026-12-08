@@ -14,7 +14,7 @@ export interface RecipeCreated {
   title: string;
 }
 
-export interface RecipeEnrichedEvent {
+export interface RecipeEnriched {
   description: string;
   recipeId: string;
   status: Extract<RecipeStatus, 'done' | 'failed'>;
@@ -25,16 +25,16 @@ export interface TextFailedEvent {
   recipeId: string;
 }
 
-export interface TextGeneratedEvent {
+export interface TextGenerated {
   recipeId: string;
   text: string;
 }
 
 export interface MessageMap {
   'recipe.created': RecipeCreated;
-  'recipe.enriched': RecipeEnrichedEvent;
+  'recipe.enriched': RecipeEnriched;
   'text.failed': TextFailedEvent;
-  'text.generated': TextGeneratedEvent;
+  'text.generated': TextGenerated;
 }
 
 export type Subject = keyof MessageMap;

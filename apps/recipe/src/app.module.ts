@@ -4,6 +4,7 @@ import { MessagingModule } from '@recipes/messaging';
 
 import { config } from './config.js';
 import { RecipeController } from './recipe.controller.js';
+import { RecipeEvents } from './recipe.events.js';
 import { Recipe, RecipeSchema } from './recipe.schema.js';
 
 @Module({
@@ -13,5 +14,6 @@ import { Recipe, RecipeSchema } from './recipe.schema.js';
     MongooseModule.forFeature([{ name: Recipe.name, schema: RecipeSchema }]),
     MessagingModule.forRoot({ service: 'recipe', servers: config.natsUrl }),
   ],
+  providers: [RecipeEvents],
 })
 export class AppModule {}

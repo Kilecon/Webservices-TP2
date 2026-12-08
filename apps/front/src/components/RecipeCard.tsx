@@ -1,6 +1,7 @@
 import type { Recipe } from '../api';
 
 const STATUS_LABELS: Record<Recipe['status'], string> = {
+  '': '',
   pending: 'Enrichissement en cours...',
   done: '',
   failed: 'Enrichissement échoué',

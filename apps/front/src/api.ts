@@ -14,7 +14,7 @@ export interface Recipe {
   ingredients: string[];
   steps: string[];
   description: string;
-  status: 'done' | 'failed' | 'pending';
+  status: '' | 'done' | 'failed' | 'pending';
   createdAt: string;
   author: null | { id: string; name: string };
 }
