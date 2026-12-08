@@ -27,10 +27,14 @@
   "peerDependencies": {
     "@grpc/grpc-js": "*",
     "@nestjs/microservices": "*",
+    "bullmq": "*",
     "rxjs": "*"
   },
   "peerDependenciesMeta": {
     "@grpc/grpc-js": {
+      "optional": true
+    },
+    "bullmq": {
       "optional": true
     },
     "@nestjs/microservices": {
@@ -49,6 +53,7 @@
     "@recipes/eslint": "workspace:*",
     "@recipes/tsconfig": "workspace:*",
     "@types/node": "26.6.5",
+    "bullmq": "6.7.13",
     "eslint": "9.39.5",
     "reflect-metadata": "0.2.2",
     "rxjs": "7.8.2",

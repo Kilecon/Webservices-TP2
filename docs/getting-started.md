@@ -9,7 +9,7 @@ La base tourne dans Docker, les apps en local avec rechargement à chaud :
 ```sh
 pnpm install
 pnpm secret   # JWT_SECRET, écrit dans .env
-pnpm infra    # user-db
+pnpm infra    # MongoDB, Redis et NATS
 pnpm dev      # compile les packages, puis lance toutes les apps en watch
 ```
 
@@ -27,12 +27,17 @@ La base n'est remplie par les fixtures qu'au premier lancement, sur un volume vi
 
 ## Ports
 
-| Service     | Port local |
-| ----------- | ---------- |
-| gateway     | 3000       |
-| user (gRPC) | 50051      |
-| user-db     | 27018      |
-| front       | 5173       |
+| Service      | Port local |
+| ------------ | ---------- |
+| gateway      | 3000       |
+| user (gRPC)  | 50051      |
+| user-db      | 27018      |
+| recipe-db    | 27019      |
+| Redis        | 6379       |
+| NATS         | 4222       |
+| NATS monitor | 8222       |
+| fake LLM     | 4010       |
+| front        | 5173       |
 
 Un port déjà pris ? Ajoutez les variables dans le `.env` **à la racine** du monorepo, puis relancez `pnpm infra` et `pnpm dev`. Chaque port se change **avec** l'adresse qui l'utilise :
 
@@ -41,6 +46,9 @@ Un port déjà pris ? Ajoutez les variables dans le `.env` **à la racine** du m
 | gateway        | `GATEWAY_PORT=3100` et `VITE_API_URL=http://localhost:3100` (pour le front)          |
 | user (gRPC)    | `USER_GRPC_PORT=50151` et `USER_GRPC_URL=localhost:50151` (pour la gateway)          |
 | user-db        | `USER_DB_PORT=27118` et `MONGO_URL=mongodb://localhost:27118` (pour le user service) |
+| Redis          | `REDIS_PORT=6380`                                                                    |
+| NATS           | `NATS_PORT=4223` et `NATS_MONITOR_PORT=8223`                                         |
+| fake LLM       | `FAKE_LLM_PORT=4011`                                                                 |
 | front          | `pnpm --filter @recipes/front dev --port 5273`                                       |
 
 ## Vérifier

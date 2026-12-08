@@ -1,0 +1,32 @@
+{
+  "name": "@recipes/fake-llm-api",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Local OpenAI-compatible fake LLM provider",
+  "type": "module",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "nest build",
+    "dev": "nest start --watch --preserveWatchOutput",
+    "start": "node dist/main.js",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@nestjs/common": "12.2.0",
+    "@nestjs/core": "12.2.0",
+    "@nestjs/platform-express": "12.2.0",
+    "@recipes/config": "workspace:*",
+    "reflect-metadata": "0.2.2"
+  },
+  "devDependencies": {
+    "@nestjs/cli": "12.0.10",
+    "@recipes/eslint": "workspace:*",
+    "@recipes/tsconfig": "workspace:*",
+    "@types/node": "26.6.5",
+    "eslint": "9.39.5",
+    "typescript": "6.0.3"
+  }
+}

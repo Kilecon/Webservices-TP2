@@ -21,6 +21,19 @@ services:
       - recipe-db:/data/db
       - ./apps/recipe/fixtures:/docker-entrypoint-initdb.d:ro
 
+  redis:
+    image: redis:7-alpine
+    ports: ['${REDIS_PORT:-6379}:6379']
+    volumes:
+      - redis:/data
+
+  nats:
+    image: nats:2-alpine
+    command: ['-js', '-sd', '/data', '-m', '8222']
+    ports: ['${NATS_PORT:-4222}:4222', '${NATS_MONITOR_PORT:-8222}:8222']
+    volumes:
+      - nats:/data
+
   # --- Apps ---
 
   gateway:
@@ -48,6 +61,31 @@ services:
       MONGO_URL: mongodb://user-db:27017
     depends_on: [user-db]
 
+  enricher:
+    <<: *app
+    build: { context: ., target: service, args: { APP: enricher } }
+    environment:
+      NATS_URL: nats://nats:4222
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+    depends_on: [nats, redis]
+
+  job-runner:
+    <<: *app
+    build: { context: ., target: service, args: { APP: job-runner } }
+    environment:
+      LLM_BASE_URL: http://fake-llm-api:4010/v1
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+    depends_on: [fake-llm-api, redis]
+
+  fake-llm-api:
+    <<: *app
+    build: { context: ., target: service, args: { APP: fake-llm-api } }
+    environment:
+      FAKE_LLM_PORT: 4010
+    ports: ['${FAKE_LLM_PORT:-4010}:4010']
+
   front:
     <<: *app
     build: { context: ., target: front }
@@ -55,5 +93,7 @@ services:
     depends_on: [gateway]
 
 volumes:
+  nats:
   recipe-db:
+  redis:
   user-db:

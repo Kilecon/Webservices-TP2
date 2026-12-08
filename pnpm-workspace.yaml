@@ -12,3 +12,5 @@ allowBuilds:
   '@scarf/scarf': false
   # Version check only
   protobufjs: false
+  # Optional native acceleration; the pure JavaScript implementation works without it
+  msgpackr-extract: false
