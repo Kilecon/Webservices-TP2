@@ -16,10 +16,10 @@ export class LlmClient {
         { content: system, role: 'system' },
         { content: prompt, role: 'user' },
       ],
-      model: 'fake-llm',
+      model: config.llmModel,
     });
     const text = response.choices[0]?.message.content;
-    if (!text) throw new Error('LLM returned an empty completion');
+    if (!text?.trim()) throw new Error('LLM returned an empty completion');
 
     return text;
   }

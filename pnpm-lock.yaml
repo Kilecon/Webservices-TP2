@@ -225,6 +225,9 @@ importers:
       '@recipes/contracts':
         specifier: workspace:*
         version: link:../../packages/contracts
+      '@recipes/messaging':
+        specifier: workspace:*
+        version: link:../../packages/messaging
       bullmq:
         specifier: 6.7.13
         version: 6.7.13

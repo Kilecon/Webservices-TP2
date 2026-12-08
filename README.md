@@ -20,18 +20,19 @@ pnpm dev      # les apps en mode watch, le front sur http://localhost:5173
 | `apps/user`                            | le service gRPC des utilisateurs, connecté à sa propre base            |
 | `apps/recipe`                          | le service gRPC des recettes, connecté à `recipe-db` sur le port 27019 |
 | `apps/enricher`                        | app Nest connectée à NATS JetStream et à la file BullMQ `llm`          |
-| `apps/job-runner`                      | app Nest avec la file `llm` et un client OpenAI, sans processor        |
+| `apps/job-runner`                      | worker Nest BullMQ, client OpenAI et publication des résultats         |
 | `apps/fake-llm-api`                    | faux fournisseur OpenAI compatible sur le port 4010                    |
 | `packages/messaging`                   | publication et consommation d'événements NATS JetStream                |
 | `packages/contracts`                   | contrats gRPC, événements et jobs partagés                             |
 | `packages/config`                      | la lecture des variables d'environnement                               |
 | `packages/eslint`, `packages/tsconfig` | les configurations partagées : ESLint, TypeScript strict               |
 
-L'enricher consomme les événements `recipe.created` et dépose les jobs `llm` dans Redis. Le job-runner expose son client LLM, mais n'a pas encore de processor. Le fake LLM accepte `POST /v1/chat/completions`; `GET /health` vérifie qu'il est disponible.
+L'enricher consomme les événements `recipe.created` et dépose les jobs `llm` dans Redis. Le job-runner traite la file, appelle le fournisseur LLM et publie `text.generated`. Le fake LLM accepte `POST /v1/chat/completions`; `GET /health` vérifie qu'il est disponible.
 
 La base `user-db` est pré-remplie au premier lancement : `alice@example.com`, `bob@example.com` et `chloe@example.com`, mot de passe `password123`. La base `recipe-db` contient cinq recettes de ces utilisateurs.
 
 ## Documentation
 
 - [Démarrage](docs/getting-started.md) : commandes, ports, vérifications
+- [Fournisseur LLM](docs/llm-provider.md) : configuration du faux ou d'un vrai fournisseur OpenAI-compatible
 - [Conventions](docs/conventions.md) : monorepo, TypeScript, lint, commits

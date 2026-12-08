@@ -5,7 +5,8 @@ import {
   Get,
   Post,
 } from '@nestjs/common';
-import { randomUUID } from 'node:crypto';
+import { randomInt, randomUUID } from 'node:crypto';
+import { setTimeout } from 'node:timers/promises';
 
 interface ChatCompletionRequest {
   messages: { content: string; role: string }[];
@@ -44,11 +45,12 @@ export class FakeLlmController {
   }
 
   @Post('v1/chat/completions')
-  createCompletion(@Body() body: unknown) {
+  async createCompletion(@Body() body: unknown) {
     if (!isChatCompletionRequest(body)) {
       throw new BadRequestException('Expected a chat messages array');
     }
 
+    await setTimeout(randomInt(1000, 3001));
     const content =
       'Une recette savoureuse, préparée simplement avec les ingrédients indiqués.';
 

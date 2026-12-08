@@ -74,9 +74,12 @@ services:
     <<: *app
     build: { context: ., target: service, args: { APP: job-runner } }
     environment:
-      LLM_BASE_URL: http://fake-llm-api:4010/v1
+      LLM_API_KEY: ${LLM_API_KEY:-local-fake-key}
+      LLM_BASE_URL: ${LLM_BASE_URL:-http://fake-llm-api:4010/v1}
+      LLM_MODEL: ${LLM_MODEL:-fake-llm}
+      NATS_URL: nats://nats:4222
       REDIS_URL: redis://redis:6379
-    depends_on: [fake-llm-api, redis]
+    depends_on: [fake-llm-api, nats, redis]
 
   fake-llm-api:
     <<: *app
